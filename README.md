@@ -76,7 +76,7 @@ const api = new Api({
 });
 ```
 
-The library sets the address, method, data and headers of a request itself. Options that could change them are ignored.
+The library sets the address, method, data and headers of a request itself. Options that could change them are ignored, and so is `responseType`, because the methods return parsed JSON.
 
 ```ts
 function oAuthLink(
