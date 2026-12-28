@@ -1,4 +1,4 @@
-import { AxiosError, Method as AxiosMethod, AxiosRequestConfig } from 'axios';
+import { AxiosError, AxiosResponse, Method as AxiosMethod, AxiosRequestConfig } from 'axios';
 
 export function toQueryParams(x: any): string {
     if (!x) return '';
@@ -21,6 +21,22 @@ export class ApiError extends Error {
             Error.captureStackTrace(this, ApiError);
         }
     }
+}
+
+// Axios hands on a body that it cannot parse as JSON as plain text (e.g. the login page of a proxy).
+// An empty body is a valid answer: some endpoints return no content.
+export function getResponseData<T>(response: AxiosResponse<T>): T {
+    const { data, status, config, request } = response;
+    if (typeof data === 'string' && data !== '') {
+        throw new AxiosError(
+            `Expected JSON but received text with status code ${status}`,
+            AxiosError.ERR_BAD_RESPONSE,
+            config,
+            request,
+            response,
+        );
+    }
+    return data;
 }
 
 export type ApiRequestMethod = <T>(url: string, opts?: { method: AxiosMethod, data: AxiosRequestConfig["data"] }) => Promise<T>;
