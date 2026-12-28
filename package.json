@@ -7,7 +7,7 @@
   "scripts": {
     "build": "npm run build:types && npm run build:node && npm run build:browser && npm run build:browser:min",
     "build:types": "tsc --emitDeclarationOnly --noEmitOnError",
-    "build:node": "esbuild src/index.ts --bundle --platform=node --outfile=lib/index.js",
+    "build:node": "esbuild src/*.ts --platform=node --format=cjs --outdir=lib",
     "build:browser": "esbuild src/index.ts --bundle --format=iife --global-name=Figma --outfile=lib/figma-api.js",
     "build:browser:min": "esbuild src/index.ts --bundle --format=iife --global-name=Figma --minify --outfile=lib/figma-api.min.js",
     "test": "jest",
