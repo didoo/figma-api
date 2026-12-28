@@ -24,7 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "@figma/rest-api-spec": ">=0.42.0 <1.0.0",
-    "axios": "^1.18.1"
+    "axios": "^1.23.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
