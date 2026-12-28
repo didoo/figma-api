@@ -118,7 +118,7 @@ export function getExampleApi(
 - Keep the source in `src/` and compiled output in `lib/`
 - Place all tests in `tests/` directory with `.test.ts` extension
 - Don't commit `node_modules`, `playground`, `coverage/`, or temporary files
-- Use `.npmignore` to control what gets published to npm
+- Use `files` in `package.json` to control what gets published to npm
 - Test coverage reports are generated in `coverage/` directory
 
 ## When Making Changes
