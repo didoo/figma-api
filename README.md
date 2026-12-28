@@ -36,6 +36,8 @@ export async function main() {
 }
 ```
 
+In Node.js, requests go through the installed `axios`. If your code loads the same copy with `require('axios')`, the global defaults and interceptors that you set on it apply to these requests as well.
+
 In a browser script:
 
 ```js
@@ -242,7 +244,7 @@ npm install
 npm run build
 ```
 
-The build regenerates the TypeScript declarations and JavaScript bundles in `lib/`. To regenerate only the declarations, run `npm run build:types`.
+The build regenerates the TypeScript declarations, the JavaScript files for Node.js and the browser bundles in `lib/`. To regenerate only the declarations, run `npm run build:types`.
 
 ## Testing
 
