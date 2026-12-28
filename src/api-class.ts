@@ -1,5 +1,5 @@
 import * as ApiEndpoints from './api-endpoints';
-import { ApiError, ApiRequestMethod, toQueryParams } from './utils';
+import { ApiError, ApiRequestMethod, getResponseData, toQueryParams } from './utils';
 
 import axios, { AxiosError, AxiosRequestConfig, Method as AxiosMethod } from 'axios';
 
@@ -36,7 +36,7 @@ export class Api {
         };
 
         return axios<T>(axiosParams)
-            .then(response => response.data)
+            .then(getResponseData)
             .catch((error: AxiosError) => {
                 throw new ApiError(error);
             });
@@ -143,7 +143,7 @@ export async function oAuthToken(
             headers,
             validateStatus: status => status === 200,
         });
-        return res.data;
+        return getResponseData(res);
     } catch (error) {
         if (axios.isAxiosError(error)) throw new ApiError(error);
         throw error;
