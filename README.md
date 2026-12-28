@@ -86,6 +86,26 @@ Other helpers:
 - `Api.appendHeaders(headers)` - Populate headers with auth.
 - `Api.request(url, opts)` - Make request with auth headers.
 
+### Errors
+
+When a request fails, the promise rejects with an `ApiError`. You can import the class to recognise it:
+
+```ts
+import { Api, ApiError } from 'figma-api';
+
+const api = new Api({ personalAccessToken: 'my-token' });
+
+try {
+    await api.getFile({ file_key: 'my-file-key' });
+} catch (error) {
+    if (error instanceof ApiError) {
+        console.log(error.error.response?.status); // for example 404
+    }
+}
+```
+
+The `error` property contains the original Axios error. It has no `response` if no answer arrived.
+
 ### Endpoints
 
 Call the methods below on your `Api` instance. They take `pathParams`, `queryParams` or `requestBody` objects (where needed) and return a Promise. You can leave out `queryParams` unless Figma requires a value, as noted below.

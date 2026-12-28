@@ -1,7 +1,10 @@
+import { createServer } from 'node:http';
+import { AddressInfo } from 'node:net';
 import * as PublishedAPI from '..';
 import * as FigmaAPI from '../src/index';
 import { API_DOMAIN, API_VER, API_VER_WEBHOOKS } from '../src/config';
 import { Api } from '../src/api-class';
+import { ApiError } from '../src/utils';
 
 describe('index exports', () => {
   test('the package entry point exposes the source API and its types', () => {
@@ -23,5 +26,31 @@ describe('index exports', () => {
   test('should export oAuthLink and oAuthToken functions', () => {
     expect(typeof FigmaAPI.oAuthLink).toBe('function');
     expect(typeof FigmaAPI.oAuthToken).toBe('function');
+  });
+
+  test('should export ApiError class', () => {
+    expect(FigmaAPI.ApiError).toBe(ApiError);
+  });
+
+  test.each([
+    ['source', FigmaAPI],
+    ['package entry point', PublishedAPI],
+  ])('should export the ApiError that a failed request throws (%s)', async (_, figma) => {
+    const server = createServer((_req, res) => {
+      res.statusCode = 404;
+      res.end();
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+
+    try {
+      const { port } = server.address() as AddressInfo;
+      const api = new figma.Api({ personalAccessToken: 'test-token' });
+      const error: any = await api.request(`http://127.0.0.1:${port}/`).catch(e => e);
+
+      expect(error instanceof figma.ApiError).toBe(true);
+      expect(error.error.response.status).toBe(404);
+    } finally {
+      await new Promise(resolve => server.close(resolve));
+    }
   });
 });
