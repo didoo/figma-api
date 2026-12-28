@@ -3,14 +3,29 @@ import { ApiError, ApiRequestMethod, toQueryParams } from './utils';
 
 import axios, { AxiosError, AxiosRequestConfig, Method as AxiosMethod } from 'axios';
 
+// The library sets the address, the method, the data and the headers of a request.
+// These options could change them, so they are not taken from the caller.
+const RESERVED_OPTIONS = [
+    'url', 'baseURL', 'allowAbsoluteUrls', 'params', 'socketPath',
+    'method',
+    'data', 'transformRequest',
+    'headers', 'auth', 'withXSRFToken', 'xsrfHeaderName', 'xsrfCookieName',
+    'adapter', 'transport', 'env', 'beforeRedirect',
+] as const;
+
+type ApiRequestOptions = Omit<AxiosRequestConfig, typeof RESERVED_OPTIONS[number]>;
+
 export class Api {
     personalAccessToken?: string;
     oAuthToken?: string;
+    requestOptions?: ApiRequestOptions;
 
     constructor(params: {
         personalAccessToken: string,
+        requestOptions?: ApiRequestOptions,
     } | {
         oAuthToken: string,
+        requestOptions?: ApiRequestOptions,
     }) {
         if ('personalAccessToken' in params) {
             this.personalAccessToken = params.personalAccessToken;
@@ -18,6 +33,7 @@ export class Api {
         if ('oAuthToken' in params) {
             this.oAuthToken = params.oAuthToken;
         }
+        this.requestOptions = params.requestOptions;
     }
 
     appendHeaders = (headers: { [x: string]: string }) => {
@@ -29,7 +45,11 @@ export class Api {
         const headers = {};
         this.appendHeaders(headers);
 
+        const requestOptions: AxiosRequestConfig = { ...this.requestOptions };
+        RESERVED_OPTIONS.forEach(option => delete requestOptions[option]);
+
         const axiosParams: AxiosRequestConfig = {
+            ...requestOptions,
             url,
             ...opts,
             headers,
