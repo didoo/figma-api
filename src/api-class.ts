@@ -3,14 +3,16 @@ import { ApiError, ApiRequestMethod, toQueryParams } from './utils';
 
 import axios, { AxiosError, AxiosRequestConfig, Method as AxiosMethod } from 'axios';
 
-// The library sets the address, the method, the data and the headers of a request.
-// These options could change them, so they are not taken from the caller.
+// The library sets the address, the method, the data and the headers of a request,
+// and the methods return parsed JSON. These options could change them, so they are
+// not taken from the caller.
 const RESERVED_OPTIONS = [
     'url', 'baseURL', 'allowAbsoluteUrls', 'params', 'socketPath',
     'method',
     'data', 'transformRequest',
     'headers', 'auth', 'withXSRFToken', 'xsrfHeaderName', 'xsrfCookieName',
     'adapter', 'transport', 'env', 'beforeRedirect',
+    'responseType',
 ] as const;
 
 type ApiRequestOptions = Omit<AxiosRequestConfig, typeof RESERVED_OPTIONS[number]>;

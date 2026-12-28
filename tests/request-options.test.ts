@@ -83,7 +83,7 @@ describe('requestOptions', () => {
       expect(received).toMatchObject([{ url: 'http://figma.invalid/file', headers: { [header]: value } }]);
     });
 
-    test('should not change the address, method, data or headers', async () => {
+    test('should not change the address, method, data, headers or type of the answer', async () => {
       const replaced = jest.fn(() => { throw new Error('replaced'); });
       const options = {
         url: `${otherOrigin}/other`,
@@ -103,13 +103,14 @@ describe('requestOptions', () => {
         transport: { request: replaced },
         env: { fetch: replaced },
         beforeRedirect: replaced,
+        responseType: 'text',
         timeout: 5000,
       };
       const before = { ...options };
       const api = createApi(options as RequestOptions);
 
-      await api.request(`${origin}/file`);
-      await api.request(`${origin}/file`, { method: 'POST', data: { name: 'test' } });
+      await expect(api.request(`${origin}/file`)).resolves.toEqual({ name: 'test' });
+      await expect(api.request(`${origin}/file`, { method: 'POST', data: { name: 'test' } })).resolves.toEqual({ name: 'test' });
 
       expect(received).toMatchObject([
         { method: 'GET', url: '/file', body: '', headers: { [header]: value, host: new URL(origin).host } },
@@ -150,7 +151,9 @@ describe('requestOptions', () => {
       { xsrfHeaderName: '' },
       // @ts-expect-error
       { xsrfCookieName: '' },
+      // @ts-expect-error
+      { responseType: 'text' },
     ];
-    expect(options).toHaveLength(7);
+    expect(options).toHaveLength(8);
   });
 });
