@@ -62,6 +62,22 @@ new Api({ oAuthToken })
 
 Creates an `Api` object with either a personal access token or an OAuth token. See Figma's [authentication documentation](https://developers.figma.com/docs/rest-api/authentication/) for how to get a token and the [scope reference](https://developers.figma.com/docs/rest-api/scopes/) for the permissions each method requires.
 
+By default a request has no time limit. Use `requestOptions` to pass [Axios options](https://axios-http.com/docs/req_config) such as `timeout`, `signal`, `proxy` or `maxContentLength` to every request of the instance:
+
+```ts
+const controller = new AbortController();
+
+const api = new Api({
+    personalAccessToken: 'my-token',
+    requestOptions: {
+        timeout: 30000, // in milliseconds
+        signal: controller.signal, // controller.abort() cancels all requests of this instance, later ones too
+    },
+});
+```
+
+The library sets the address, method, data and headers of a request itself. Options that could change them are ignored, and so is `responseType`, because the methods return parsed JSON.
+
 ```ts
 function oAuthLink(
     client_id: string,
